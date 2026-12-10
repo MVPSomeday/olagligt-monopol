@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Olagligt Monopol</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Olagligt Monopol</h1>
+
+    <section id="lobby">
+      <label>Ditt namn
+        <input id="name" maxlength="20" placeholder="Anonym">
+      </label>
+      <div class="row">
+        <button id="create">Skapa rum</button>
+      </div>
+      <div class="row">
+        <input id="code" maxlength="4" placeholder="Rumskod" autocomplete="off">
+        <button id="join">Gå med</button>
+      </div>
+      <p id="error" class="error" role="alert"></p>
+    </section>
+
+    <section id="room" hidden>
+      <p>Rumskod: <strong id="roomCode"></strong></p>
+      <h2>Spelare</h2>
+      <ul id="players"></ul>
+      <button id="start" hidden>Starta spelet</button>
+      <p id="waiting">Väntar på att värden startar spelet…</p>
+
+      <div id="chat">
+        <div id="messages"></div>
+        <form id="chatForm">
+          <input id="chatInput" maxlength="200" placeholder="Skriv något…" autocomplete="off">
+          <button type="submit">Skicka</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="game" hidden>
+      <h2>Spelet har startat</h2>
+      <p>Själva spelet är inte byggt än. Den här sidan är bara en skeleton.</p>
+    </section>
+  </main>
+
+  <!-- Socket.IO serves its client at /socket.io/socket.io.js, so no CDN is needed. -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>

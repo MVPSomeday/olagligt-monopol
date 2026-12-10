@@ -1,0 +1,96 @@
+:root {
+  --bg: #f5f1e6;
+  --fg: #1d1d1b;
+  --accent: #2f7d4f;
+  --danger: #b3261e;
+  --panel: #ffffff;
+  --border: #d6cfbc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1d1a;
+    --fg: #ece8dc;
+    --accent: #5fbf85;
+    --danger: #ff8a80;
+    --panel: #26291f;
+    --border: #3d4234;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #1b1d1a;
+  --fg: #ece8dc;
+  --accent: #5fbf85;
+  --danger: #ff8a80;
+  --panel: #26291f;
+  --border: #3d4234;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.4;
+}
+
+main {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+[hidden] { display: none !important; }
+
+input {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--fg);
+  min-width: 0;
+}
+
+button {
+  font: inherit;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+label { display: block; margin-bottom: 12px; }
+label input { display: block; width: 100%; margin-top: 4px; }
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.row input { flex: 1; }
+
+.error { color: var(--danger); min-height: 1.4em; }
+
+#players { padding-left: 20px; }
+
+#chat {
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 8px;
+}
+#messages {
+  height: 180px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+  font-size: 0.95em;
+}
+#chatForm { display: flex; gap: 8px; }
+#chatForm input { flex: 1; }

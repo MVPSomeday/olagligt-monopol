@@ -1,0 +1,20 @@
+{
+  "name": "olagligt-monopol",
+  "version": "1.0.0",
+  "description": "Multiplayer friendslop insane monopoly.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "socket.io": "^4.8.4"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}
