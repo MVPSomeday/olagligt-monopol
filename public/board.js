@@ -1,26 +1,31 @@
-// Placeholder board. SWAP THIS FILE when the real board (snake / Night City) is designed.
-// Contract: BOARD is an array of tiles in play order. Tile 0 is the start tile.
-// Each tile: { name, color, type, amount? }
-//   type: 'start' | 'property' | 'event' | 'jail' | 'free' | 'goto'
-// The 3D layout is a 40-tile square ring; change layoutTile() in play.js for other shapes.
-export const START_MONEY = 1500;
-export const PASS_START_BONUS = 200;
+// Placeholder board (classic 40-tile ring). SWAP THIS FILE when the real board is ready.
+// Contract: BOARD = array of tiles in play order; tile 0 is GO.
+// type: start | prop | station | utility | tax | chance | chest | busticket | birthday | jail | goto | parking
+// prop: { group, price }   station/utility: { price }   tax: { pct, min }
+export const GROUP_COLORS = {
+  brown: '#8d5a3b', lblue: '#7ec8e3', pink: '#d6479b', orange: '#f08a24',
+  red: '#d6342c', yellow: '#f2d23c', green: '#2fa05a', blue: '#2b57c4',
+};
+const P = (name, group, price) => ({ name, type: 'prop', group, price, color: GROUP_COLORS[group] });
+const ST = (name) => ({ name, type: 'station', price: 200, color: '#333333' });
+const UT = (name) => ({ name, type: 'utility', price: 150, color: '#555555' });
 
-const groups = ['#8d5a3b', '#7ec8e3', '#d6479b', '#f08a24', '#d6342c', '#f2d23c', '#2fa05a', '#2b57c4'];
-const names = [
-  'Start', 'Bakgatan', 'Händelse', 'Smugglargränd', 'Skatt', 'Station Nord', 'Neonvägen', 'Händelse', 'Hamnen', 'Torget',
-  'Fängelse', 'Svarta Börsen', 'El-bolaget', 'Skuggparken', 'Taggargatan', 'Station Öst', 'Kasinot', 'Händelse', 'Grönan', 'Takvåningen',
-  'Gratis parkering', 'Rökgränd', 'Händelse', 'Lagret', 'Hackerhubben', 'Station Syd', 'Klubben', 'Bankvalvet', 'Vattenverket', 'Guldkanten',
-  'Gå till fängelse', 'Skrotvägen', 'Fabriken', 'Händelse', 'Docksidan', 'Station Väst', 'Händelse', 'Torndäck', 'Lyxskatt', 'Kronan',
+export const BOARD = [
+  { name: 'Start', type: 'start', color: '#3aa655' },
+  P('Bakgatan', 'brown', 60), { name: 'Allmänning', type: 'chest', color: '#e8e0c8' }, P('Smugglargränd', 'brown', 60),
+  { name: 'Inkomstskatt', type: 'tax', pct: 10, min: 100, color: '#bbbbbb' }, ST('Station Nord'),
+  P('Neonvägen', 'lblue', 100), { name: 'Chans', type: 'chance', color: '#f3c969' }, P('Hamnen', 'lblue', 100), P('Torget', 'lblue', 120),
+  { name: 'Fängelse', type: 'jail', color: '#888888' },
+  P('Svarta Börsen', 'pink', 140), UT('El-bolaget'), P('Skuggparken', 'pink', 140), P('Taggargatan', 'pink', 160),
+  ST('Station Öst'),
+  P('Kasinot', 'orange', 180), { name: 'Bussbiljett', type: 'busticket', color: '#7ad0c8' }, P('Grönan', 'orange', 180), P('Takvåningen', 'orange', 200),
+  { name: 'Gratis parkering', type: 'parking', color: '#cccccc' },
+  P('Rökgränd', 'red', 220), { name: 'Chans', type: 'chance', color: '#f3c969' }, P('Lagret', 'red', 220), P('Hackerhubben', 'red', 240),
+  ST('Station Syd'),
+  P('Klubben', 'yellow', 260), P('Bankvalvet', 'yellow', 260), UT('Vattenverket'), P('Guldkanten', 'yellow', 280),
+  { name: 'Gå till fängelse', type: 'goto', color: '#555555' },
+  P('Skrotvägen', 'green', 300), P('Fabriken', 'green', 300), { name: 'Födelsedagspresent', type: 'birthday', color: '#f58fb0' }, P('Docksidan', 'green', 320),
+  ST('Station Väst'),
+  { name: 'Chans', type: 'chance', color: '#f3c969' }, P('Tornet', 'blue', 350),
+  { name: 'Lyxskatt', type: 'tax', pct: 20, min: 75, color: '#bbbbbb' }, P('Kronan', 'blue', 400),
 ];
-
-export const BOARD = names.map((name, i) => {
-  if (i === 0) return { name, color: '#3aa655', type: 'start' };
-  if (i === 10) return { name, color: '#888888', type: 'jail' };
-  if (i === 20) return { name, color: '#cccccc', type: 'free' };
-  if (i === 30) return { name, color: '#555555', type: 'goto' };
-  if (name === 'Händelse') return { name, color: '#e0e0e0', type: 'event' };
-  if (name === 'Skatt' || name === 'Lyxskatt') return { name, color: '#bbbbbb', type: 'event', amount: -100 };
-  if (name.startsWith('Station') || ['El-bolaget', 'Vattenverket'].includes(name)) return { name, color: '#333333', type: 'property', price: 200 };
-  return { name, color: groups[Math.floor(i / 5) % groups.length], type: 'property', price: 60 + i * 5 };
-});

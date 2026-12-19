@@ -67,8 +67,12 @@ package.json        npm scripts: start, dev
 
 ## 3D demo (local hotseat)
 
-Open http://localhost:3000/play.html (also linked from the lobby). 2–6 players share one computer: a 3D room with a round table, a 40-tile placeholder board, 3D dice, hopping tokens, buy/rent/events and bankruptcy. Cameras: `1` seated (follows the current player), `2` top-down, `3` free orbit. `Space` rolls / ends turn, `B` buys.
+Open http://localhost:3000/play.html (also linked from the lobby). 2-10 players share one computer.
 
-- three.js is installed from npm and served locally at `/vendor/three` (no CDN).
-- **Swap the board** by editing `public/board.js` (array of tiles in play order). The 3D layout of tiles is `layoutTile()` in `public/play.js`.
-- Not yet connected to the multiplayer lobby: game state is local only.
+- **Room:** noir penthouse with skyline windows, reflective black floor, hanging light bars, holo projector, rosewood and green-felt table, emerald chairs, per-player balance screens and a banker seat. Cameras: `1` seated (follows the current player), `2` top-down, `3` free, `4` bank end.
+- **Money:** digital. The Bank is its own player and pays out/collects. Each player has a credit card that flies across the table on every payment, a balance screen at their seat, a panel with mortgages, and a ledger of every transaction.
+- **Rules implemented (subset of RULES.md, on a placeholder 40-tile board):** $2,500 start, two white dice + Speed Die (1/2/3/Mr. Monopoly/Bus/blank), doubles, Bus Tickets, Mr. Monopoly move, GO payout that grows with railroads/utilities/grants, rent (group x3, stations, utilities), taxes scaled to GO payout paid into the Free Parking pot, shared Chance/Chest deck with stored cards (Get Out of Jail Free, Bus Ticket, Government grant), auctions, mortgages, jail with 50% payout on release, bankruptcy.
+- **Not yet:** houses/hotels/skyscrapers, triples, airports/multiple boards, Resort board, casino, trading, the 75% win condition.
+- `?auto` in the URL makes bots play for testing.
+- three.js is served locally at `/vendor/three` (no CDN). Swap the board by editing `public/board.js`.
+- Game state is local only, not yet connected to the multiplayer lobby.

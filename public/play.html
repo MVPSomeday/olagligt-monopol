@@ -5,33 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Olagligt Monopol 3D</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#0b0b12;font-family:system-ui,sans-serif;color:#eee}
+  html,body{margin:0;height:100%;overflow:hidden;background:#04050a;font-family:system-ui,sans-serif;color:#eee}
   canvas{display:block}
-  #setup{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0b12ee;z-index:10}
-  #setup .box{background:#1b1b2a;padding:28px 34px;border-radius:14px;min-width:300px}
-  #setup h1{margin:0 0 14px}
-  #setup input{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border-radius:6px;border:1px solid #444;background:#111;color:#fff}
-  button{padding:9px 16px;border:0;border-radius:8px;background:#4a6cf7;color:#fff;font-size:15px;cursor:pointer}
-  button:disabled{opacity:.4;cursor:default}
+  #setup{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#04050aee;z-index:10}
+  #setup .box{background:#1b1b2a;padding:26px 32px;border-radius:14px;min-width:320px;max-height:90vh;overflow:auto}
+  #setup h1{margin:0 0 10px;color:#e8c877}
+  #setup input{display:block;width:100%;box-sizing:border-box;margin:5px 0;padding:8px;border-radius:6px;border:1px solid #444;background:#111;color:#fff}
+  button{padding:9px 14px;border:0;border-radius:8px;background:#4a6cf7;color:#fff;font-size:15px;cursor:pointer}
+  button:hover{filter:brightness(1.15)}
   button.alt{background:#3a3a50}
-  #hud{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;justify-content:center;padding:12px;flex-wrap:wrap;pointer-events:none}
-  #hud>*{pointer-events:auto}
-  #players{position:fixed;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
-  .pl{padding:6px 10px;border-radius:8px;background:#1b1b2acc;border-left:8px solid;font-size:14px}
-  .pl.cur{outline:2px solid #fff}
-  #msg{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#1b1b2add;padding:10px 18px;border-radius:10px;max-width:60vw;text-align:center}
+  button.gold{background:#b8902f}
+  #choices{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;justify-content:center;padding:12px;flex-wrap:wrap;pointer-events:none}
+  #choices>*{pointer-events:auto}
+  #players{position:fixed;top:10px;left:10px;display:flex;flex-direction:column;gap:5px;max-width:260px}
+  .pl{padding:5px 9px;border-radius:8px;background:#14141ccc;border-left:8px solid;font-size:13px;cursor:pointer}
+  .pl.cur{outline:2px solid #fff}.pl.view{background:#2a2a3acc}
+  #msg{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#14141cdd;padding:10px 18px;border-radius:10px;max-width:46vw;text-align:center;font-size:15px}
   #cams{position:fixed;top:10px;right:10px;display:flex;gap:6px}
-  #cams button.on{background:#e0a31a}
-  #help{position:fixed;right:10px;bottom:70px;font-size:12px;opacity:.6}
+  #cams button.on{background:#b8902f}
+  #panel{position:fixed;left:10px;bottom:70px;width:280px;max-height:42vh;overflow:auto;background:#14141ce6;border-radius:10px;padding:10px;font-size:13px}
+  #panel h3{margin:0 0 4px;font-size:15px}
+  #panel .bal{font-size:26px;color:#e8c877;font-weight:bold}
+  #panel .prop{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 0;border-top:1px solid #2a2a3a}
+  #panel .prop button{padding:2px 8px;font-size:12px}
+  #ledger{position:fixed;right:10px;bottom:70px;width:290px;max-height:30vh;overflow:auto;background:#14141ce6;border-radius:10px;padding:8px;font-size:12px}
+  #ledger div{padding:1px 0;border-bottom:1px solid #22222e}
+  #help{position:fixed;right:10px;bottom:6px;font-size:11px;opacity:.55}
 </style>
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js"}}</script>
 </head>
 <body>
 <div id="setup"><div class="box">
   <h1>Olagligt Monopol 3D</h1>
-  <p>Namn på spelare (2–6, lämna tomma för att hoppa över):</p>
+  <p>Spelare (2–10). Tomma rader hoppas över. Banken är en egen spelare som delar ut pengar och tar emot skatter.</p>
   <div id="names"></div>
-  <p><button id="go">Starta</button> <a href="/" style="color:#9ab">Till lobbyn</a></p>
+  <p><label><input type="checkbox" id="auto" style="display:inline;width:auto"> Bot-läge (spelar själv, för test)</label></p>
+  <p><button id="go" class="gold">Starta</button> <a href="/" style="color:#9ab">Till lobbyn</a></p>
 </div></div>
 <div id="players"></div>
 <div id="msg">Välkommen</div>
@@ -39,13 +48,12 @@
   <button class="alt" data-cam="seat">1 Sittande</button>
   <button class="alt" data-cam="top">2 Uppifrån</button>
   <button class="alt" data-cam="free">3 Fri</button>
+  <button class="alt" data-cam="bank">4 Banken</button>
 </div>
-<div id="hud">
-  <button id="roll">Kasta tärningar (mellanslag)</button>
-  <button id="buy" hidden>Köp</button>
-  <button id="end" class="alt" hidden>Avsluta tur</button>
-</div>
-<div id="help">Fri kamera: dra = rotera, scroll = zoom</div>
+<div id="panel"></div>
+<div id="ledger"></div>
+<div id="choices"></div>
+<div id="help">1–4 kamera · mellanslag = första valet</div>
 <script type="module" src="play.js"></script>
 </body>
 </html>
