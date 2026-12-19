@@ -64,3 +64,11 @@ package.json        npm scripts: start, dev
 - Decide the board and rules (properties, money, "illegal" moves, turn order).
 - Add game state on the server and send each player only what they should see.
 - Add reconnect handling so a player who refreshes keeps their seat.
+
+## 3D demo (local hotseat)
+
+Open http://localhost:3000/play.html (also linked from the lobby). 2–6 players share one computer: a 3D room with a round table, a 40-tile placeholder board, 3D dice, hopping tokens, buy/rent/events and bankruptcy. Cameras: `1` seated (follows the current player), `2` top-down, `3` free orbit. `Space` rolls / ends turn, `B` buys.
+
+- three.js is installed from npm and served locally at `/vendor/three` (no CDN).
+- **Swap the board** by editing `public/board.js` (array of tiles in play order). The 3D layout of tiles is `layoutTile()` in `public/play.js`.
+- Not yet connected to the multiplayer lobby: game state is local only.

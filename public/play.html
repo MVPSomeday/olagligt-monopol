@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olagligt Monopol 3D</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0b12;font-family:system-ui,sans-serif;color:#eee}
+  canvas{display:block}
+  #setup{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0b12ee;z-index:10}
+  #setup .box{background:#1b1b2a;padding:28px 34px;border-radius:14px;min-width:300px}
+  #setup h1{margin:0 0 14px}
+  #setup input{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border-radius:6px;border:1px solid #444;background:#111;color:#fff}
+  button{padding:9px 16px;border:0;border-radius:8px;background:#4a6cf7;color:#fff;font-size:15px;cursor:pointer}
+  button:disabled{opacity:.4;cursor:default}
+  button.alt{background:#3a3a50}
+  #hud{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;justify-content:center;padding:12px;flex-wrap:wrap;pointer-events:none}
+  #hud>*{pointer-events:auto}
+  #players{position:fixed;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
+  .pl{padding:6px 10px;border-radius:8px;background:#1b1b2acc;border-left:8px solid;font-size:14px}
+  .pl.cur{outline:2px solid #fff}
+  #msg{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#1b1b2add;padding:10px 18px;border-radius:10px;max-width:60vw;text-align:center}
+  #cams{position:fixed;top:10px;right:10px;display:flex;gap:6px}
+  #cams button.on{background:#e0a31a}
+  #help{position:fixed;right:10px;bottom:70px;font-size:12px;opacity:.6}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="setup"><div class="box">
+  <h1>Olagligt Monopol 3D</h1>
+  <p>Namn på spelare (2–6, lämna tomma för att hoppa över):</p>
+  <div id="names"></div>
+  <p><button id="go">Starta</button> <a href="/" style="color:#9ab">Till lobbyn</a></p>
+</div></div>
+<div id="players"></div>
+<div id="msg">Välkommen</div>
+<div id="cams">
+  <button class="alt" data-cam="seat">1 Sittande</button>
+  <button class="alt" data-cam="top">2 Uppifrån</button>
+  <button class="alt" data-cam="free">3 Fri</button>
+</div>
+<div id="hud">
+  <button id="roll">Kasta tärningar (mellanslag)</button>
+  <button id="buy" hidden>Köp</button>
+  <button id="end" class="alt" hidden>Avsluta tur</button>
+</div>
+<div id="help">Fri kamera: dra = rotera, scroll = zoom</div>
+<script type="module" src="play.js"></script>
+</body>
+</html>

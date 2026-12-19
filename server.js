@@ -15,6 +15,8 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 app.use(express.static(path.join(__dirname, 'public')));
+// three.js is served locally (no CDN) so the 3D client works offline.
+app.use('/vendor/three', express.static(path.join(__dirname, 'node_modules', 'three')));
 
 // rooms: code -> { code, hostId, players: [{ id, name }], started }
 const rooms = new Map();
