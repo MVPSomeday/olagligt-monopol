@@ -35,8 +35,8 @@ export function createStage(canvasEl, quality) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.px));
   renderer.shadowMap.enabled = Q.shadow > 0;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.92;
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
   const scene = new THREE.Scene();
@@ -262,14 +262,14 @@ export function createStage(canvasEl, quality) {
   }
   const boardY = (i) => (i === 3 ? SY + 0.215 : SY);
   const screens = SCREENS.map((s, i) => {
-    const mat = new THREE.MeshStandardMaterial({ color: '#000', roughness: 0.22, metalness: 0, emissive: '#fff1da', emissiveIntensity: 0, envMapIntensity: 0.35, transparent: true, opacity: 0 });
+    const mat = new THREE.MeshStandardMaterial({ color: '#000', roughness: 0.42, metalness: 0, emissive: '#fff3df', emissiveIntensity: 0, envMapIntensity: 0.12, transparent: true, opacity: 0 });
     const geo = s.round ? new THREE.CircleGeometry(s.w / 2, 96) : new THREE.PlaneGeometry(s.w, s.h);
     const m = add(geo.rotateX(-Math.PI / 2), mat, {});
     m.position.copy(at(s.x + s.w / 2, s.y + s.h / 2, boardY(i)));
     m.visible = false;
     return m;
   });
-  const LIT = 0.62;
+  const LIT = 0.86;
   let painted = null;
   function paintScreens(flip) {
     if (painted === flip) return;
@@ -340,7 +340,7 @@ export function createStage(canvasEl, quality) {
   const key = new THREE.SpotLight('#ffe3bd', 2500, 130, 0.98, 0.65, 1.7);
   key.position.set(-6, 52, 6); key.target.position.set(-4, TY, 0);
   if (Q.shadow) { key.castShadow = true; key.shadow.mapSize.set(Q.shadow, Q.shadow); key.shadow.camera.near = 20; key.shadow.camera.far = 90; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.05; }
-  const cas = new THREE.SpotLight('#ffd9a8', 1100, 100, 0.62, 0.7, 1.7);
+  const cas = new THREE.SpotLight('#ffd9a8', 520, 100, 0.62, 0.7, 1.7);
   cas.position.set(38, 48, 12); cas.target.position.set(34, TY, 8);
   scene.add(key, key.target, cas, cas.target);
   for (const [x, y, z, c, p] of [[-66, 22, -38, '#ff7ab8', 700], [66, 22, 42, '#7fd8ff', 700], [66, 22, -42, '#ffc27a', 600], [-66, 22, 42, '#ffc27a', 600]]) { const l = new THREE.PointLight(c, p, 110, 1.8); l.position.set(x, y, z); scene.add(l); }
