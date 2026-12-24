@@ -92,7 +92,8 @@ export function createPieces(stage) {
   const holos = { house: holoSet(HOUSE, 800), hotel: holoSet(HOTEL, 200), tower: holoSet(TOWER, 200), palm: holoSet(PALM, 30), depot: holoSet(DEPOT, 32) };
   // The project's own Blender models replace the simple shapes when they load.
   for (const [file, key, h] of [['house', 'house', 1.08], ['skyscraper', 'tower', 4.6]]) {
-    new GLTFLoader().load(`/assets/${file}.glb`, (gltf) => {
+    const model = window.STATIC_BUILD?.models[file]; // the single-file build carries them inside the page
+    const ready = (gltf) => {
       const parts = [];
       gltf.scene.updateMatrixWorld(true);
       gltf.scene.traverse((o) => { if (o.isMesh) { const g = nx(o.geometry.clone()).applyMatrix4(o.matrixWorld); if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); parts.push(g); } });
@@ -104,7 +105,9 @@ export function createPieces(stage) {
       const old = holos[key].m.geometry;
       g.setAttribute('born', old.getAttribute('born'));
       holos[key].m.geometry = g;
-    }, undefined, () => {});
+    };
+    if (model) new GLTFLoader().parse(Uint8Array.from(atob(model), (c) => c.charCodeAt(0)).buffer, '', ready, () => {});
+    else new GLTFLoader().load(`/assets/${file}.glb`, ready, undefined, () => {});
   }
   const bornAt = new Map();
   function setBuildings(props) {

@@ -7,7 +7,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test game/test/rules.test.js game/test/room.test.js game/test/online.test.js",
-    "sim": "node sim/run.js"
+    "sim": "node sim/run.js",
+    "build:solo": "node tools/build-solo.js"
   },
   "license": "UNLICENSED",
   "type": "commonjs",
@@ -24,6 +25,7 @@
     "node": ">=18"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "socket.io-client": "^4.8.4"
   }
 }

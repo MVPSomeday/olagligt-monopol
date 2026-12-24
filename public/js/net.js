@@ -22,10 +22,13 @@ export class SoloSession extends Emitter {
   constructor(profile, saved) {
     super();
     this.solo = true;
+    this.saveTimer = null;
+    this.bye = () => this.save();
+    addEventListener('pagehide', this.bye);
     const opts = {
       solo: true,
       send: (_id, type, data) => this.emit(type, structuredClone(data)),
-      onChange: (room) => { clearTimeout(this.saveTimer); this.saveTimer = setTimeout(() => { if (room.phase === 'playing') store.set(SOLO_KEY, room); else if (room.phase === 'over') store.del(SOLO_KEY); }, 800); },
+      onChange: () => { this.saveTimer ||= setTimeout(() => this.save(), 800); },
     };
     if (saved) {
       this.room = Room.fromJSON(saved, opts);
@@ -36,9 +39,14 @@ export class SoloSession extends Emitter {
       this.me = this.room.join(profile);
     }
   }
+  save() {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = null;
+    if (this.room.phase === 'playing') store.set(SOLO_KEY, this.room); else if (this.room.phase === 'over') store.del(SOLO_KEY);
+  }
   get view() { return structuredClone(this.room.snapshot(this.me.id)); }
   cmd(type, data) { return new Promise((ok) => { this.room.command(this.me.id, type, structuredClone(data ?? {})); ok(); }); }
-  leave() { if (this.room.phase === 'playing') store.set(SOLO_KEY, this.room); this.room.close(); clearTimeout(this.saveTimer); }
+  leave() { this.save(); removeEventListener('pagehide', this.bye); this.room.close(); }
   static saved() { const s = store.get(SOLO_KEY); return s && s.v === 1 && s.phase === 'playing' ? s : null; }
   static forget() { store.del(SOLO_KEY); }
 }

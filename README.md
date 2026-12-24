@@ -1,78 +1,65 @@
-﻿# Olagligt Monopol
+# Olagligt Monopol, Mega Edition
 
-Multiplayer friendslop insane monopoly.
+Three spiral boards, a round Resort board, a Jail loop and a casino, on one long table in a penthouse at night. 2 to 10 players: play alone against AI players, or online with friends and fill the empty seats with AI.
 
-Status: **skeleton only.** Lobbies and realtime room sync work. The game rules are not written yet.
+## Play
 
-## Stack
+You need [Node.js](https://nodejs.org) 18 or newer.
 
-- **Server:** Node.js + [Express](https://expressjs.com/) (serves the client) + [Socket.IO](https://socket.io/) (realtime). Entry point: `server.js`.
-- **Client:** plain HTML, CSS and JavaScript in `public/`. No build step and no bundler. The Socket.IO client is served by the server itself at `/socket.io/socket.io.js`, so no CDN is needed.
-- **Why:** it runs locally with one command, each player just opens a browser tab, and Socket.IO handles rooms and reconnects. The stack can be changed later if the game needs it.
+- **Windows:** double-click `start.bat`. The first start installs what the game needs, then your browser opens.
+- **Anywhere:** `npm install`, then `npm start`, then open http://localhost:3000.
 
-## Requirements
+**Alone:** press *Play against AI*, pick your opponents and start. The game is saved in your browser, so you can close the tab and continue later.
 
-- Node.js 18 or newer (developed on Node 24). Check with `node -v`.
+**With friends on the same network:** press *Host an online table* and send them the link shown in the lobby. If they cannot reach it, allow Node.js through the Windows firewall for private networks.
 
-## Run it locally
+**With friends over the internet**, pick one:
 
-From the project folder:
+- *From your own computer:* install [cloudflared](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/), start the game, then run `cloudflared tunnel --url http://localhost:3000`. It prints a `trycloudflare.com` address. Open that address yourself too, host the table there and use *Copy link*. Anyone with the address can open the game while the tunnel runs, and the address changes every time.
+- *On a host:* any service that runs Node works (`npm install`, `npm start`, it reads `PORT`). Free plans often sleep and lose their files, and saved games with them: on [Render's free plan](https://render.com/docs/free) that happens after 15 quiet minutes.
 
-```powershell
-npm install
-npm start
+If someone loses the connection their seat is kept. After 25 seconds an AI plays it until they are back. The server saves running games to `saves/` and picks them up after a restart.
+
+## What is in the game
+
+- 481 squares and 311 properties: streets, railroads, transit stations with train rides, utilities, cab companies, luxury services and resorts.
+- Two dice and the Speed Die, bus tickets, the Subway, airports that fly you between boards, reverse direction, Pay Day, a GO payout that grows with what you own, and a Free Parking pot that taxes and casino losses feed.
+- Houses, hotels, skyscrapers and depots. Mortgages. Open auctions where everybody bids at once.
+- Trades with money, property, bus tickets and kept cards. The AI players make offers, accept, refuse and come back with a counter-offer.
+- Chance, Community Chest, Special and Prison Chance decks.
+- A casino with roulette (3 spins) and blackjack (4 hands), where up to two others can ask to join.
+- Nine AI players, each with their own way of playing.
+- Roles: player, Banker (runs auctions with the hammer) and spectator. A spectator can take over an AI's seat.
+
+The full rules are in [game/RULES.md](game/RULES.md) and in the game under the book icon.
+
+### How a game ends
+
+By your own win conditions: 75% of the properties on boards 1 to 3, every street on a whole board, or last one standing. Simulated games with only those rules almost never finished, so the host picks a length:
+
+| Length | What it does |
+| --- | --- |
+| Quick, Evening | 20 or 40 rounds, then the richest player wins |
+| Full (default) | Every rent rises 10% per round from round 15, so somebody always gets there |
+| No backstop | The rules exactly as written |
+
+## Controls
+
+`Space` roll or end turn · `F` follow · `V` your seat · `T` top · `G` free camera · `1` to `5` boards · `P` properties · `X` trade · `Enter` chat · `Esc` close. Click any square to read its deed. If the game runs slowly, set Graphics to Low in the settings.
+
+## For developers
+
+```
+game/       the rules: engine, cards, casino, trades, AI players, and room.js (one table: lobby, timers, chat)
+            plain JavaScript with no dependencies, the same code on the server and in the browser
+public/     the client: three.js scene, animation director, interface
+server.js   Express and Socket.IO around the rooms
+sim/        node sim/run.js 20   plays AI games at full speed and prints win rates and lengths
+tools/      bundle-game.js serves game/ as one ES module, build-solo.js packs the solo game into one HTML file
 ```
 
-Then open http://localhost:3000 in your browser. To test multiplayer, open a second tab or window (or a private window) and join with the room code.
+- `npm test` runs the rules, room and online tests. The online test plays a whole game over real sockets, with a dropped connection and a server restart.
+- `npm run build:solo` writes `dist/olagligt-monopol-solo.html`, the solo game in a single file that needs no server.
+- Settings by environment: `PORT` (3000), `SAVE_DIR` (`saves/`), `PUBLIC_URL` (address used in invite links).
 
-Use another port with `$env:PORT=4000; npm start` in PowerShell.
-
-For development with auto-restart on server file changes, use `npm run dev` (Node's built-in `--watch`). Client changes only need a browser refresh.
-
-## How it works right now
-
-1. A player enters a name and clicks **Skapa rum** (create room). They get a 4-character room code.
-2. Other players enter the code and click **Gå med** (join). The room list updates for everyone.
-3. The host (the first player) clicks **Starta spelet** (start game) when there are at least 2 players. Everyone then sees a placeholder "game started" screen.
-4. There is a simple chat in the room while waiting.
-
-Rooms are held in server memory. They are lost on restart and are not persisted.
-
-## Project layout
-
-```
-server.js           Express + Socket.IO server, room logic (rooms, join, start, chat)
-public/index.html   Lobby, room and game screens
-public/client.js    Client-side socket events and DOM updates
-public/style.css    Styles with light and dark theme variables
-package.json        npm scripts: start, dev
-```
-
-## Socket events (current)
-
-| Event | Direction | Purpose |
-| --- | --- | --- |
-| `room:create` `{ name }` | client → server (ack) | Create a room, the caller becomes host |
-| `room:join` `{ code, name }` | client → server (ack) | Join an existing room |
-| `room:start` | client → server (ack) | Host starts the game (2–6 players) |
-| `room:update` | server → room | Current room state (players, host, started) |
-| `game:started` | server → room | Game has started |
-| `chat:send` `{ text }` / `chat:message` | both ways | Lobby chat |
-
-## Next steps
-
-- Decide the board and rules (properties, money, "illegal" moves, turn order).
-- Add game state on the server and send each player only what they should see.
-- Add reconnect handling so a player who refreshes keeps their seat.
-
-## 3D demo (local hotseat)
-
-Open http://localhost:3000/play.html (also linked from the lobby). 2-10 players share one computer.
-
-- **Room:** noir penthouse with skyline windows, reflective black floor, hanging light bars, holo projector, rosewood and green-felt table, emerald chairs, per-player balance screens and a banker seat. Cameras: `1` seated (follows the current player), `2` top-down, `3` free, `4` bank end.
-- **Money:** digital. The Bank is its own player and pays out/collects. Each player has a credit card that flies across the table on every payment, a balance screen at their seat, a panel with mortgages, and a ledger of every transaction.
-- **Rules implemented (subset of RULES.md, on a placeholder 40-tile board):** $2,500 start, two white dice + Speed Die (1/2/3/Mr. Monopoly/Bus/blank), doubles, Bus Tickets, Mr. Monopoly move, GO payout that grows with railroads/utilities/grants, rent (group x3, stations, utilities), taxes scaled to GO payout paid into the Free Parking pot, shared Chance/Chest deck with stored cards (Get Out of Jail Free, Bus Ticket, Government grant), auctions, mortgages, jail with 50% payout on release, bankruptcy.
-- **Not yet:** houses/hotels/skyscrapers, triples, airports/multiple boards, Resort board, casino, trading, the 75% win condition.
-- `?auto` in the URL makes bots play for testing.
-- three.js is served locally at `/vendor/three` (no CDN). Swap the board by editing `public/board.js`.
-- Game state is local only, not yet connected to the multiplayer lobby.
+All moves are checked on the server. Clients never receive the dice seed, the order of the cards or the dealer's hidden card.

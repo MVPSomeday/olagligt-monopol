@@ -95,7 +95,8 @@ export function createDialogs(app) {
 
   // ---------------------------------------------------------------- rulebook
   let rules = null;
-  async function loadRules() { if (rules === null) { try { const r = await fetch('/rules.md'); rules = r.ok ? await r.text() : ''; } catch { rules = ''; } if (open?.kind === 'rules') draw(); } }
+  async function loadRules() { if (rules === null && window.STATIC_BUILD) rules = window.STATIC_BUILD.rules;
+    if (rules === null) { try { const r = await fetch('/rules.md'); rules = r.ok ? await r.text() : ''; } catch { rules = ''; } if (open?.kind === 'rules') draw(); } }
   function rulebook() {
     if (rules === null) return modal('Rulebook', '<p class="muted">Opening the rulebook.</p>', 'wide');
     const q = (open.q || '').toLowerCase();
