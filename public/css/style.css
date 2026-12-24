@@ -102,7 +102,8 @@ h3 { font: 400 1.15rem var(--serif); color: var(--gold-hi); margin: 14px 0 7px; 
 #cams > div { display: flex; background: var(--bg); border: 1px solid var(--line); } #cams button { padding: .62em .7em .45em; font-size: .85rem; color: var(--dim); position: relative; min-width: 36px; text-align: center; } #cams button:hover { color: #fff; } #cams .on { color: #1b1407; background: var(--gold); font-weight: 600; } #cams div:nth-child(2) button:not(.on) { box-shadow: inset 0 -3px var(--c); }
 #cams > div:nth-child(2) { order: 3; }
 #cams em { position: absolute; top: -5px; right: -4px; background: #d6403c; color: #fff; border-radius: 9px; font: 600 .68rem var(--sans); padding: .25em .5em .1em; }
-#offers { position: absolute; right: 12px; bottom: 16px; width: 290px; display: grid; gap: 8px; max-height: 46vh; overflow: auto; }
+#offers { position: absolute; right: 12px; bottom: 16px; width: 290px; display: grid; gap: 8px; max-height: 46vh; overflow: auto; z-index: 3; }
+@media (min-width: 701px) and (max-width: 1410px) { #offers { bottom: 144px; } }
 .offer { background: linear-gradient(#17150f, #0c0b0d); border: 1px solid var(--gold-hi); padding: 10px 12px; display: grid; gap: 8px; animation: pop .3s; } .offer header { display: flex; gap: 9px; align-items: center; } .offer img { width: 38px; height: 38px; } .offer.mine, .offer.done { border-color: var(--line); display: flex; justify-content: space-between; align-items: center; font-size: .88rem; }
 .oside { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .oside small { width: 100%; } .cashy { font: 400 1.2rem var(--serif); color: var(--good); }
 @keyframes pop { from { transform: scale(.92); opacity: 0; } }

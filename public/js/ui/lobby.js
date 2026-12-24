@@ -9,6 +9,9 @@ const TOKEN_NAMES = { car: 'Car', hat: 'Top hat', dog: 'Dog', ship: 'Ship', boot
 
 export function createLobby(app) {
   let busy = false;
+  // On localhost the invite link must carry an address that other people can open.
+  let base = location.origin + location.pathname;
+  if (['localhost', '127.0.0.1'].includes(location.hostname) && !app.staticBuild) fetch('/where').then((r) => r.json()).then(({ urls }) => { if (urls[0]) { base = `${urls[0]}/`; if (app.view?.phase === 'lobby') app.refresh(); } }, () => {});
   const logo = '<div class="logo"><small>Mega Edition</small><h1>Olagligt<br>Monopol</h1><i></i></div>';
   function menu() {
     const pf = app.prefs, saved = SoloSession.saved(), seat = OnlineSession.seat(), code = new URLSearchParams(location.search).get('table') || '';
@@ -27,14 +30,14 @@ export function createLobby(app) {
   function lobby() {
     const v = app.view, host = v.host === v.you, me = v.members.find((m) => m.id === v.you);
     const seats = v.members.filter((m) => m.role === 'player'), rest = v.members.filter((m) => m.role !== 'player');
-    const link = `${location.origin}${location.pathname}?table=${v.code}`;
+    const link = `${base}?table=${v.code}`;
     const seat = (m) => `<li class="seat" style="--c:${m.color}"><img src="${portraitURL(m)}" alt=""><div><b>${esc(m.name)}${m.id === v.host ? ` <span class="tag">host</span>` : ''}${m.connected ? '' : ' <span class="tag">away</span>'}</b>
       ${m.ai ? (host ? `<select data-ai="${m.id}" aria-label="AI personality">${AI.PERSONAS.map((p) => `<option value="${p.id}"${p.id === m.ai ? ' selected' : ''}>${esc(p.title)}</option>`).join('')}</select>` : `<small>${esc(AI.personaById[m.ai].title)}</small>`) : `<small>${m.id === v.you ? 'You' : 'Player'} · ${TOKEN_NAMES[m.piece]}</small>`}</div>
       ${host && m.id !== v.you ? `<button class="x" data-do="kick:${m.id}" aria-label="Remove ${esc(m.name)}">×</button>` : ''}</li>`;
     const used = new Set(v.members.filter((m) => m !== me).map((m) => m.color)), usedP = new Set(v.members.filter((m) => m !== me).map((m) => m.piece));
     const seg = (name, val, opts, dis) => `<div class="seg">${opts.map(([k, l]) => `<button class="${String(val) === String(k) ? 'on' : ''}" data-do="${name}:${k}"${dis ? ' disabled' : ''}>${l}</button>`).join('')}</div>`;
     return `<main class="lobby"><div class="card">
-      <header><h2>${v.solo ? 'Play against AI' : 'Your table'}</h2>${v.solo ? '' : `<div class="codebox"><small>Table code</small><strong>${v.code}</strong><button class="btn mini" data-do="copy:${esc(link)}">Copy link</button></div>`}</header>
+      <header><h2>${v.solo ? 'Play against AI' : 'Your table'}</h2>${v.solo ? '' : `<div class="codebox"><small>Table code</small><strong>${v.code}</strong><button class="btn mini" data-do="copy:${esc(link)}">Copy link</button></div>`}</header>${v.solo ? '' : `<p class="muted">Friends join at ${esc(link)}</p>`}
       <div class="cols"><section><h3>Players <small>${seats.length} of 10</small></h3><ul class="seats">${seats.map(seat).join('')}</ul>
         ${host ? `<div class="btns">${btn('+ Add an AI player', 'addai', '', seats.length >= 10)}${btn(`${icon('question')}Who are they?`, 'aiabout')}</div>` : ''}
         ${rest.length ? `<p class="muted">${rest.map((m) => `${esc(m.name)} (${m.role})`).join(', ')}</p>` : ''}</section>
@@ -55,7 +58,7 @@ export function createLobby(app) {
   }
   function handle(name, arg) {
     switch (name) {
-      case 'solo': { const p = profile(); SoloSession.forget(); const s = new SoloSession(p); app.sit(s); for (let i = 0; i < 3; i++) s.cmd('addAI'); return true; }
+      case 'solo': { const p = profile(); const s = new SoloSession(p); app.sit(s); for (let i = 0; i < 3; i++) s.cmd('addAI'); return true; }
       case 'resume': app.sit(new SoloSession(null, SoloSession.saved())); return true;
       case 'host': online('create', profile()); return true;
       case 'rejoin': online('join', { ...profile(), ...OnlineSession.seat() }); return true;

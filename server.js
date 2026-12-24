@@ -24,6 +24,8 @@ const gameModule = bundleGame();
 app.disable('x-powered-by');
 app.get('/game.js', (_req, res) => res.type('text/javascript').send(gameModule));
 app.get('/rules.md', (_req, res) => res.sendFile(path.join(__dirname, 'game', 'RULES.md')));
+// Where friends can reach this table: a host who plays on localhost needs the network address for the invite link.
+app.get('/where', (_req, res) => res.json({ urls: process.env.PUBLIC_URL ? [process.env.PUBLIC_URL.replace(/\/$/, '')] : lanAddresses().map((ip) => `http://${ip}:${PORT}`) }));
 app.get('/health', (_req, res) => res.json({ ok: true, rooms: rooms.size }));
 app.use('/vendor/three', express.static(path.join(__dirname, 'node_modules', 'three'), { maxAge: '7d' }));
 app.use('/vendor/fonts', express.static(path.join(__dirname, 'node_modules', '@fontsource'), { maxAge: '7d' }));

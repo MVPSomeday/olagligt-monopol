@@ -384,6 +384,7 @@ class Room {
       const events = [];
       this.settleOffers(events);
       this.busyUntil = Math.max(Date.now(), this.busyUntil) + totalMs(events) * SPEEDS[this.settings.speed];
+      if (this.state.winner) { this.phase = 'over'; this.trackWorth(true); }
       this.changed(events);
       return;
     }
