@@ -73,7 +73,7 @@ let acting = false;
 app.act = (action, quiet) => {
   if (acting && !quiet) return;
   if (!quiet) { acting = true; app.setHTML($('decision'), ''); }
-  app.session.cmd('act', { action }).catch((e) => { app.toast(e.message, true); }).finally(() => { if (!quiet) { acting = false; setTimeout(app.refreshDecision, 60); } });
+  app.session.cmd('act', { action }).catch((e) => { app.toast(/^(illegal|not your)/.test(e.message) ? 'Too late, the table has moved on.' : e.message, true); }).finally(() => { if (!quiet) { acting = false; setTimeout(app.refreshDecision, 60); } });
 };
 app.sit = (session) => {
   app.session = session;
@@ -159,7 +159,7 @@ app.refreshDecision = () => {
 function topbar() {
   const s = app.shown, v = app.view, pd = s.pending, lim = s.options.roundLimit, rise = Calc.rentRise(s);
   const who = s.winner ? `${esc(app.name(s.winner.id))} won` : pd && pd.kind === 'auction' ? 'Auction' : app.myPid !== null && s.order[s.cur] === app.myPid ? 'Your turn' : `${esc(s.players[s.order[s.cur]].name)}'s turn`;
-  return `<div class="tb"><span><small>Round</small><b>${Math.max(1, s.round)}${lim ? ` of ${lim}` : ''}</b></span><span class="who"><b>${who}</b><em id="clock"></em></span><span><small>${innerWidth < 700 ? 'Pot' : 'Free Parking pot'}</small><b class="pot">${money(s.pot)}</b></span>${rise > 1 ? `<span title="Rents rise 10% a round from round ${s.options.risingRents}"><small>Rents</small><b>× ${rise.toFixed(1)}</b></span>` : ''}${v.solo ? '' : `<span><small>Table</small><b>${v.code}</b></span>`}</div>`;
+  return `<div class="tb"><span><small>Round</small><b>${Math.max(1, lim ? Math.min(lim, s.round) : s.round)}${lim ? ` of ${lim}` : ''}</b></span><span class="who"><b>${who}</b><em id="clock"></em></span><span><small>${innerWidth < 700 ? 'Pot' : 'Free Parking pot'}</small><b class="pot">${money(s.pot)}</b></span>${rise > 1 ? `<span title="Rents rise 10% a round from round ${s.options.risingRents}"><small>Rents</small><b>× ${rise.toFixed(1)}</b></span>` : ''}${v.solo ? '' : `<span><small>Table</small><b>${v.code}</b></span>`}</div>`;
 }
 function players() {
   const s = app.shown;
@@ -210,7 +210,7 @@ const LOG = {
   buy: (e) => `${nm(e.p)} bought ${place(e.sq)} for ${money(e.amt)}`, sold: (e) => (e.p === null ? `Nobody bid on ${place(e.sq)}` : `${nm(e.p)} won ${place(e.sq)} for ${money(e.amt)}`),
   build: (e) => `${nm(e.p)} built ${e.lvl === 6 ? 'a skyscraper' : e.lvl === 5 ? 'a hotel' : e.depot ? 'a depot' : e.upgraded ? 'an upgrade' : 'a house'} on ${place(e.sq)}`, unbuild: (e) => `${nm(e.p)} sold a building on ${place(e.sq)}`,
   mortgage: (e) => `${nm(e.p)} mortgaged ${place(e.sq)}`, unmortgage: (e) => `${nm(e.p)} lifted the mortgage on ${place(e.sq)}`, card: (e) => `${nm(e.p)} drew <i>${esc(e.title)}</i>`,
-  spin: (e) => `${nm(e.p)} flies to ${BOARD_NAMES[e.dest]}`, jail: (e) => `${nm(e.p)} went to jail`, release: (e) => `${nm(e.p)} got out of jail`, auction: (e) => `${place(e.sq)} goes to auction`, bankrupt: (e) => `${nm(e.p)} went bankrupt`,
+  spin: (e) => `${nm(e.p)} flew to ${BOARD_NAMES[e.dest]}`, jail: (e) => `${nm(e.p)} went to jail`, release: (e) => `${nm(e.p)} got out of jail`, auction: (e) => `${place(e.sq)} goes to auction`, bankrupt: (e) => `${nm(e.p)} went bankrupt`,
   trade: (e) => `${nm(e.from)} traded ${list(e.give)} to ${nm(e.to)} for ${list(e.get)}`, blocked: (e) => `${nm(e.p)} dodged it: ${esc(e.what)}`, casinoOpen: (e) => `${nm(e.p)} sat down to play ${e.game}`, casinoSeat: (e) => `${nm(e.p)} joined the table`,
   roulette: (e) => `The ball lands on ${e.number}`, win: (e) => `${nm(e.p)} won the game`, ticket: (e) => `${nm(e.p)} took a bus ticket`,
 };

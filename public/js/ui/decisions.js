@@ -128,7 +128,7 @@ export function createDecisions(app) {
     const people = s.players.filter((q) => !q.bankrupt).map((q) => { const m = app.view.members.find((x) => x.pid === q.id); const out = !pd.active.includes(q.id); return `<span class="bidder${out ? ' out' : ''}${pd.bestBy === q.id ? ' top' : ''}" title="${esc(q.name)}${out ? ' is out' : ''}"><img src="${portraitURL(m)}" alt="${esc(q.name)}"></span>`; }).join('');
     return `<div class="with-deed">${deedHTML(pd.sq, s, app.view.members)}<div>${head(`Auction${pd.seller !== null ? ` for ${esc(app.name(pd.seller))}` : ''}`)}
       <div class="bidnow"><small>${top}</small><strong>${pd.best ? money(pd.best) : 'Open'}</strong></div><div class="bidders">${people}</div>
-      ${!inIt ? `<p class="muted">${p && p.jail ? 'You cannot bid from jail.' : 'You are out of this auction.'}</p>${app.me?.role === 'banker' ? `<div class="btns">${btn(`${icon('gavel')}Bring the hammer down`, 'hammer', 'gold big')}</div>` : ''}`
+      ${!inIt ? `<p class="muted">${!p ? (app.me?.role === 'banker' ? 'You run this auction.' : 'You are watching.') : p.jail ? 'You cannot bid from jail.' : 'You are out of this auction.'}</p>${app.me?.role === 'banker' ? `<div class="btns">${btn(`${icon('gavel')}Bring the hammer down`, 'hammer', 'gold big')}</div>` : ''}`
         : mine ? '<p class="muted">You have the highest bid. Waiting for the others.</p>'
           : `<div class="btns">${steps.map((v) => btn(money(v), `bid:${v}`)).join('')}</div><div class="btns"><label class="amt">$<input id="bidamt" type="number" min="${minBid}" max="${p.cash}" value="${local.bid}"></label>${btn('Bid', 'bidamt', 'gold', p.cash < minBid)}${btn('Pass', 'act:pass')}</div><p class="muted">You have ${money(p.cash)}</p>`}
     </div></div>`;

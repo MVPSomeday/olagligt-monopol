@@ -143,6 +143,8 @@ export function createDirector(stage, pieces, app) {
   };
   const redraw = () => { pieces.sync(app.shown, app.view.members, { moveTokens: false }); app.refresh(); };
 
+  const does = (pid, you, they = `${you}s`) => `${app.name(pid)} ${pid === app.myPid ? you : they}`; // You win, Kaos-Kim wins
+
   async function playEvent(e, speed) {
     const ms = Pace.eventMs(e) * speed;
     const s = app.shown;
@@ -184,20 +186,20 @@ export function createDirector(stage, pieces, app) {
         pieces.flyCoins(e.from, e.to, e.amt, Math.max(ms, 300));
         if (e.to === app.myPid) { play('cash'); app.float(`+${money(e.amt)}`, e.why, 'good'); } else if (e.from === app.myPid) { play('pay'); app.float(`-${money(e.amt)}`, e.why, 'bad'); }
         redraw();
-        if (e.why === 'Free Parking pot' || e.why === 'Jackpot') { pieces.celebrate(pieces.seatPos(e.to, 5)); app.banner(`${app.name(e.to)} wins the pot: ${money(e.amt)}`); }
+        if (e.why === 'Free Parking pot' || e.why === 'Jackpot') { pieces.celebrate(pieces.seatPos(e.to, 5)); app.banner(`${does(e.to, 'win')} the pot: ${money(e.amt)}`); }
         break;
       }
       case 'buy': own(e.sq, e.p); play('buy'); focusSquare(e.sq); redraw(); break;
       case 'sold':
         play('gavel');
-        if (e.p !== null) { own(e.sq, e.p); app.banner(`Sold to ${app.name(e.p)} for ${money(e.amt)}`); } else app.banner('No bids. It stays unsold.');
+        if (e.p !== null) { own(e.sq, e.p); app.banner(`${e.p === app.myPid ? 'You win it' : `Sold to ${app.name(e.p)}`} for ${money(e.amt)}`); } else app.banner('No bids. It stays unsold.');
         redraw(); break;
       case 'build':
         if (e.lvl) s.props[e.sq].lvl = e.lvl; if (e.depot) s.props[e.sq].depot = true; if (e.upgraded) s.props[e.sq].upgraded = true;
         s.players[e.p].cash -= e.amt || 0;
         play('build'); if (s.pending?.kind !== 'housing' || e.p !== app.myPid) focusSquare(e.sq);
         redraw();
-        if (e.lvl === 6) { pieces.celebrate(pieces.posOf(e.sq)); app.banner(`${app.name(e.p)} builds a skyscraper on ${sq[e.sq].name}`); }
+        if (e.lvl === 6) { pieces.celebrate(pieces.posOf(e.sq)); app.banner(`${does(e.p, 'build')} a skyscraper on ${sq[e.sq].name}`); }
         break;
       case 'unbuild': s.props[e.sq].lvl = e.lvl; s.players[e.p].cash += e.amt; redraw(); break;
       case 'mortgage': s.props[e.sq].mortgaged = true; s.players[e.p].cash += e.amt; redraw(); break;
@@ -206,16 +208,16 @@ export function createDirector(stage, pieces, app) {
       case 'spin':
         focusSquare(Model.AIRPORT[e.from], 0.95); play('spin'); app.showSpin(e, ms);
         await wait(ms); return;
-      case 'jail': play('jail'); app.banner(`${app.name(e.p)} goes to jail`); { const t = pieces.leap(e.p, 'jail-mid', ms, 'jump'); focusOn(at(68.75, 5), 0.9); await t; } s.players[e.p].jail = { turns: 0 }; s.players[e.p].loc = 'jail-mid'; redraw(); return;
-      case 'release': s.players[e.p].jail = null; app.banner(`${app.name(e.p)} is out of jail`); await pieces.leap(e.p, e.to, ms, 'jump'); s.players[e.p].loc = e.to; focusSquare(e.to); redraw(); return;
+      case 'jail': play('jail'); app.banner(`${does(e.p, 'go', 'goes')} to jail`); { const t = pieces.leap(e.p, 'jail-mid', ms, 'jump'); focusOn(at(68.75, 5), 0.9); await t; } s.players[e.p].jail = { turns: 0 }; s.players[e.p].loc = 'jail-mid'; redraw(); return;
+      case 'release': s.players[e.p].jail = null; app.banner(`${does(e.p, 'are', 'is')} out of jail`); await pieces.leap(e.p, e.to, ms, 'jump'); s.players[e.p].loc = e.to; focusSquare(e.to); redraw(); return;
       case 'auction': play('gavel'); focusSquare(e.sq, 0.9); app.banner(`Auction: ${sq[e.sq].name}`); break;
       case 'bid': play('bid'); break;
-      case 'bankrupt': play('bust'); s.players[e.p].bankrupt = true; app.banner(`${app.name(e.p)} is bankrupt`); pieces.celebrate(pieces.seatPos(e.p, 4), ['#ff4b5c', '#552222', '#ffb35e'], 1500, 0.8); redraw(); break;
+      case 'bankrupt': play('bust'); s.players[e.p].bankrupt = true; app.banner(`${does(e.p, 'are', 'is')} bankrupt`); pieces.celebrate(pieces.seatPos(e.p, 4), ['#ff4b5c', '#552222', '#ffb35e'], 1500, 0.8); redraw(); break;
       case 'trade': play('offer'); app.banner(`${app.name(e.from)} and ${app.name(e.to)} make a deal`); for (const id of e.give.sqs) own(id, e.to); for (const id of e.get.sqs) own(id, e.from); redraw(); break;
-      case 'blocked': play('win'); app.banner(`${app.name(e.p)} dodges it: ${e.what}`); break;
-      case 'note': app.banner(`${app.name(e.p)} ${e.text}`, true); break;
+      case 'blocked': play('win'); app.banner(`${does(e.p, 'dodge')} it: ${e.what}`); break;
+      case 'note': app.banner(`${app.name(e.p)} ${e.p === app.myPid ? e.text.replace('now moves', 'now move') : e.text}`, true); break;
       case 'ticket': if (e.p === app.myPid) app.float('+1 bus ticket', '', 'good'); s.players[e.p].tickets++; s.tickets--; redraw(); break;
-      case 'casinoOpen': focusOn(e.game === 'roulette' ? pieces.wheelPos.clone().lerp(pieces.betPos, 0.5) : pieces.bjPos, 0.95); app.banner(`${app.name(e.p)} opens the ${e.game} table`); break;
+      case 'casinoOpen': focusOn(e.game === 'roulette' ? pieces.wheelPos.clone().lerp(pieces.betPos, 0.5) : pieces.bjPos, 0.95); app.banner(`${does(e.p, 'open')} the ${e.game} table`); break;
       case 'casinoBet': if (s.casino) { s.casino.bets[e.p] = e.bet; pieces.setCasino(s.casino, app.view.members); } play('bid'); break;
       case 'roulette': {
         focusOn(pieces.wheelPos, 0.62); play('roulette', (ms / 1000) * 0.78); app.showCasino({ spinning: true });

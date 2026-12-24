@@ -414,7 +414,7 @@ export function createPieces(stage) {
     s(42, 98, 1.8); s(118, 180, 5);
     return c;
   }
-  const cardMat = (n) => { if (!cardTex.has(n)) cardTex.set(n, new THREE.MeshStandardMaterial({ map: tex(cardCanvas(n)), roughness: 0.6 })); return cardTex.get(n); };
+  const cardMat = (n) => { if (!cardTex.has(n)) cardTex.set(n, new THREE.MeshStandardMaterial({ map: tex(cardCanvas(n)), color: '#b9b4a8', roughness: 0.9 })); return cardTex.get(n); };
   const casinoGroup = new THREE.Group();
   scene.add(casinoGroup);
   const cardGeo = new THREE.PlaneGeometry(1.25, 1.75).rotateX(-Math.PI / 2), chipGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.1, 24);
@@ -615,7 +615,7 @@ export function createPieces(stage) {
       halo.position.copy(a.g.position); halo.position.y = Math.max(SY + 0.05, a.g.position.y + 0.03); halo.scale.setScalar(a.g.scale.x * (1 + Math.sin(t * 5) * 0.06));
     }
     const cam = stage.camera.position;
-    for (const [pid, s] of seats) { s.panel.visible = pid !== hiddenSeat; s.panel.rotation.y = Math.atan2(cam.x - s.panel.position.x, cam.z - s.panel.position.z); s.frame.material.color.set(s.m.color).multiplyScalar(pid === activePid ? 1.5 + Math.sin(t * 4) * 0.5 : 0.7); }
+    for (const [pid, s] of seats) { s.panel.visible = pid !== hiddenSeat && s.panel.position.distanceTo(cam) > 17; s.panel.rotation.y = Math.atan2(cam.x - s.panel.position.x, cam.z - s.panel.position.z); s.frame.material.color.set(s.m.color).multiplyScalar(pid === activePid ? 1.5 + Math.sin(t * 4) * 0.5 : 0.7); }
   }
   const spinM = new THREE.Matrix4(), back = new THREE.Matrix4();
   function ballSpin(a) { return spinM.makeTranslation(wheelPos.x, 0, wheelPos.z).multiply(back.makeRotationY(a)).multiply(back.makeTranslation(-wheelPos.x, 0, -wheelPos.z)); }
