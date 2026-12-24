@@ -17,5 +17,11 @@
   "private": true,
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "@fontsource/josefin-sans": "^5.3.1",
+    "@fontsource/limelight": "^5.3.1",
+    "@fontsource/oranienbaum": "^5.3.1",
+    "socket.io-client": "^4.8.4"
   }
 }
