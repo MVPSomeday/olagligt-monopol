@@ -159,7 +159,7 @@ app.refreshDecision = () => {
 function topbar() {
   const s = app.shown, v = app.view, pd = s.pending, lim = s.options.roundLimit, rise = Calc.rentRise(s);
   const who = s.winner ? `${esc(app.name(s.winner.id))} won` : pd && pd.kind === 'auction' ? 'Auction' : app.myPid !== null && s.order[s.cur] === app.myPid ? 'Your turn' : `${esc(s.players[s.order[s.cur]].name)}'s turn`;
-  return `<div class="tb"><span><small>Round</small><b>${Math.max(1, s.round)}${lim ? ` of ${lim}` : ''}</b></span><span class="who"><b>${who}</b><em id="clock"></em></span><span><small>Free Parking pot</small><b class="pot">${money(s.pot)}</b></span>${rise > 1 ? `<span title="Rents rise 10% a round from round ${s.options.risingRents}"><small>Rents</small><b>× ${rise.toFixed(1)}</b></span>` : ''}${v.solo ? '' : `<span><small>Table</small><b>${v.code}</b></span>`}</div>`;
+  return `<div class="tb"><span><small>Round</small><b>${Math.max(1, s.round)}${lim ? ` of ${lim}` : ''}</b></span><span class="who"><b>${who}</b><em id="clock"></em></span><span><small>${innerWidth < 700 ? 'Pot' : 'Free Parking pot'}</small><b class="pot">${money(s.pot)}</b></span>${rise > 1 ? `<span title="Rents rise 10% a round from round ${s.options.risingRents}"><small>Rents</small><b>× ${rise.toFixed(1)}</b></span>` : ''}${v.solo ? '' : `<span><small>Table</small><b>${v.code}</b></span>`}</div>`;
 }
 function players() {
   const s = app.shown;

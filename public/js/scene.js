@@ -374,5 +374,5 @@ export function createStage(canvasEl, quality) {
   touchShadows();
   const render = () => (composer ? composer.render() : renderer.render(scene, camera));
 
-  return { THREE, renderer, scene, camera, controls, ceiling, screens, boardY, paintScreens, lightScreen, setBeam, resize, render, touchShadows, tex, materials: M, add, merged, boxAt, slab, inset, quality, M4: THREE.Matrix4 };
+  return { THREE, renderer, scene, camera, controls, ceiling, projector, screens, boardY, paintScreens, lightScreen, setBeam, resize, render, touchShadows, tex, materials: M, add, merged, boxAt, slab, inset, quality, M4: THREE.Matrix4 };
 }

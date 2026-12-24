@@ -98,8 +98,9 @@ h3 { font: 400 1.15rem var(--serif); color: var(--gold-hi); margin: 14px 0 7px; 
 #feedlist { flex: 1; overflow: auto; padding: 8px 11px; font-size: .86rem; display: flex; flex-direction: column; gap: 3px; color: #cfc8b8; } #feedlist p:first-child { margin-top: auto; } #feedlist .say { color: #fff; } #feedlist .sys { color: var(--dim); }
 .lk { color: var(--gold-hi); } .lk:hover { text-decoration: underline; }
 #feed input { border-width: 1px 0 0; background: transparent; }
-#cams { position: absolute; top: 12px; right: 12px; width: 330px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+#cams { position: absolute; top: 12px; right: 12px; width: 352px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 #cams > div { display: flex; background: var(--bg); border: 1px solid var(--line); } #cams button { padding: .62em .7em .45em; font-size: .85rem; color: var(--dim); position: relative; min-width: 36px; text-align: center; } #cams button:hover { color: #fff; } #cams .on { color: #1b1407; background: var(--gold); font-weight: 600; } #cams div:nth-child(2) button:not(.on) { box-shadow: inset 0 -3px var(--c); }
+#cams > div:nth-child(2) { order: 3; }
 #cams em { position: absolute; top: -5px; right: -4px; background: #d6403c; color: #fff; border-radius: 9px; font: 600 .68rem var(--sans); padding: .25em .5em .1em; }
 #offers { position: absolute; right: 12px; bottom: 16px; width: 290px; display: grid; gap: 8px; max-height: 46vh; overflow: auto; }
 .offer { background: linear-gradient(#17150f, #0c0b0d); border: 1px solid var(--gold-hi); padding: 10px 12px; display: grid; gap: 8px; animation: pop .3s; } .offer header { display: flex; gap: 9px; align-items: center; } .offer img { width: 38px; height: 38px; } .offer.mine, .offer.done { border-color: var(--line); display: flex; justify-content: space-between; align-items: center; font-size: .88rem; }
@@ -183,9 +184,17 @@ h3 { font: 400 1.15rem var(--serif); color: var(--gold-hi); margin: 14px 0 7px; 
   .cols, .trade, .with-deed, .lengths { grid-template-columns: 1fr; } .with-deed .deed { width: 100%; } .with-deed .dbody .dr:nth-child(n+4):not(.on), .with-deed .dx, .with-deed .dset { display: none; }
   #players { top: 96px; left: 6px; width: auto; right: 6px; display: flex; overflow-x: auto; gap: 4px; padding: 0 0 5px; pointer-events: auto; } .pl { flex: 0 0 116px; border-left-width: 3px; } .pl img { display: none; } .pl.cur { transform: none; } .pl aside { display: none; }
   #cams { left: 6px; right: 6px; top: 6px; width: auto; flex-wrap: nowrap; justify-content: space-between; gap: 3px; } #cams button { padding: .6em .42em .4em; min-width: 26px; font-size: .74rem; } #cams div:nth-child(1) button:nth-child(4) { display: none; }
-  #topbar { top: 46px; left: 6px; right: 6px; justify-content: center; } .tb > span { padding: 5px 10px 3px; } .who { min-width: 0; }
+  #topbar { top: 46px; left: 6px; right: 6px; justify-content: center; } .tb > span { padding: 5px 10px 3px; } .tb { max-width: 100%; } .tb b { white-space: nowrap; } .tb .who { min-width: 0; } .tb .who b { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   #feed { top: 150px; left: 6px; right: 6px; width: auto; height: 34vh; z-index: 6; } #offers { left: 6px; right: 6px; width: auto; bottom: 120px; z-index: 7; } #bottom { padding: 0 6px; bottom: 6px; } .deco { width: 100%; } .deco section { padding-inline: 10px; } .own { min-width: 0; flex: 1; } .own small { display: none; } .bal strong { min-width: 90px; font-size: 1.4rem; } .nameplate { display: none; }
-  #decision { padding: 12px; max-height: 52vh; overflow: auto; } #look { left: 50%; top: 150px; transform: translateX(-50%); } #banner { font-size: 1.2rem; top: 170px; white-space: normal; width: 100%; text-align: center; } #rolled { top: 220px; } .rgrid { gap: 1px; } .rb { height: 30px; font-size: .8rem; } .picklist { grid-template-columns: 1fr; } .lobby .card { padding: 16px; } .lobby { padding: 8px; }
+  #decision { padding: 12px; max-height: 56vh; overflow: auto; } #decision .btn.big { padding: .7em 1em .55em; } #look { left: 50%; top: 150px; transform: translateX(-50%); } #banner { font-size: 1.2rem; top: 170px; white-space: normal; width: 100%; text-align: center; } #rolled { top: 220px; } .rgrid { gap: 1px; } .rb { height: 30px; font-size: .8rem; } .picklist { grid-template-columns: 1fr; } .lobby .card { padding: 16px; } .lobby { padding: 8px; }
   .winner img { width: 80px; height: 80px; } .winner h1 { font-size: 1.8rem; }
+}
+@media (max-height: 480px) and (min-width: 560px) {
+  #topbar { display: none; } #players { width: 176px; } .pl img { display: none; }
+  #cams { width: auto; flex-wrap: nowrap; } #cams button { padding: .5em .5em .3em; min-width: 30px; }
+  #feed { top: 52px; height: auto; bottom: 74px; z-index: 6; }
+  #bottom { left: 184px; bottom: 6px; gap: 6px; justify-items: end; padding: 0 8px; } #decision { padding: 10px 14px; gap: 8px; max-height: calc(100vh - 118px); overflow: auto; } #decision h2 { font-size: 1.2rem; }
+  .deco { padding: 6px 4px 4px; } .nameplate, .own small, .bal small, .bal b { display: none; } .bal strong { min-width: 0; font-size: 1.4rem; padding-top: 4px; } .deco section { padding-inline: 10px; } .own { grid-template-columns: repeat(4, auto); min-width: 0; }
+  .rb { height: 25px; } .cchip { width: 34px; height: 34px; } .with-deed { grid-template-columns: 200px 1fr; gap: 12px; } .with-deed .deed { width: 200px; }
 }
 @media (prefers-reduced-motion: reduce) { .float, .bubble, .toast, #decision, .drawer { animation-duration: .01s; } .float { opacity: 1; } }

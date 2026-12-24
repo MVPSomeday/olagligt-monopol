@@ -54,7 +54,8 @@ export function createDirector(stage, pieces, app) {
   }
   function setMode(m, board = null) {
     state.mode = m; state.board = board;
-    stage.ceiling.visible = m !== 'top';
+    stage.ceiling.visible = stage.projector.visible = m !== 'top';
+    for (const x of stage.screens) x.material.roughness = m === 'top' ? 1 : 0.42; // no lamp glare when reading the board from above
     stage.controls.enabled = m === 'free';
     if (m === 'free') { cam.up.set(0, 1, 0); up.set(0, 1, 0); stage.controls.target.copy(look); }
     pieces.hidePortrait(m === 'seat' ? app.myPid : null);
@@ -66,7 +67,7 @@ export function createDirector(stage, pieces, app) {
 
   // ---------------------------------------------------------------- event queue
   const queue = [];
-  let running = false;
+  let running = false, gen = 0; // clear() starts a new generation, so an animation caught halfway cannot bring old state back
   const wait = (ms) => pieces.tween(ms, () => {});
 
   function push(update) {
@@ -76,16 +77,23 @@ export function createDirector(stage, pieces, app) {
   const backlog = () => queue.reduce((t, u) => t + Pace.totalMs(u.events), 0);
   async function run() {
     running = true;
+    const mine = gen;
     while (queue.length) {
       const u = queue.shift();
       app.playing = u;
       const late = backlog() * Pace.SPEEDS[u.settings.speed];
       const speed = Pace.SPEEDS[u.settings.speed] * (late > 5000 ? 0.35 : 1);
       if (u.opening) await opening(u, speed);
+      if (mine !== gen) break;
       if (document.hidden || late > 25000 || u.snapshot) { /* catch up at once */ } else {
-        for (const e of u.events) { try { await playEvent(e, speed, u); } catch (err) { console.error('animation', e.t, err); } }
+        for (const e of u.events) { if (mine !== gen) break; try { await playEvent(e, speed, u); } catch (err) { console.error('animation', e.t, err); } }
       }
+      if (mine !== gen) break;
       settle(u);
+    }
+    if (mine !== gen) { // whatever replaced us has already drawn the right state, but our last tween moved a token
+      if (!running && app.shown) pieces.sync(app.shown, app.view.members);
+      return;
     }
     app.playing = null;
     running = false;
@@ -103,6 +111,7 @@ export function createDirector(stage, pieces, app) {
 
   // The host started the game: the dark screens light up one after another.
   async function opening(u, speed) {
+    const mine = gen;
     app.show(u);
     app.enterGame(u);
     const first = app.shown;
@@ -114,6 +123,7 @@ export function createDirector(stage, pieces, app) {
       setMode('follow'); focusOn(at(27, 9), 2.7);
       await pieces.tween(ms, (k) => { for (let i = 0; i < 5; i++) { const t = Math.max(0, Math.min(1, k * 1.9 - i * 0.18)); const flick = t > 0 && t < 0.35 ? 0.35 + 0.65 * Math.abs(Math.sin(t * 60)) : 1; stage.lightScreen(i, t * flick); } stage.setBeam(Math.max(0, k * 2 - 1)); });
     }
+    if (mine !== gen) return;
     lightsOn();
     focusSquare(Model.goOf(0));
   }
@@ -226,6 +236,6 @@ export function createDirector(stage, pieces, app) {
 
   return {
     push, update, setMode, focusOn, focusSquare, focusPlayer, snap, lightsOn, lightsOff, state,
-    setSide(s) { side = s; }, userZoom(d) { user = Math.max(0.5, Math.min(2.4, user * Math.exp(d * 0.0009))); }, idle: () => !running && !queue.length, clear() { queue.length = 0; }, boardNear,
+    setSide(s) { side = s; }, userZoom(d) { user = Math.max(0.5, Math.min(2.4, user * Math.exp(d * 0.0009))); }, idle: () => !running && !queue.length, clear() { queue.length = 0; gen++; running = false; app.playing = null; }, boardNear,
   };
 }

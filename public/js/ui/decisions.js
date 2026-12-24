@@ -120,7 +120,7 @@ export function createDecisions(app) {
   // ---------------------------------------------------------------- auction
   function auction(pd) {
     const s = app.shown, p = app.myPid === null ? null : me();
-    const top = pd.bestBy === null ? 'No bids yet' : `${esc(app.name(pd.bestBy))} leads with`;
+    const top = pd.bestBy === null ? 'No bids yet' : pd.bestBy === app.myPid ? 'You lead with' : `${esc(app.name(pd.bestBy))} leads with`;
     const inIt = p && pd.active.includes(app.myPid), mine = pd.bestBy === app.myPid;
     const minBid = pd.best + 1;
     const steps = [10, 50, 100, 250].map((k) => pd.best + k).filter((v) => p && v <= p.cash);
